@@ -42,6 +42,7 @@ export function makeWell({ shadows = 2048 } = {}) {
     box(px + 2.6, 0, z0 + ph / 2, .3, yw * 2 + 3, ph, deep, 0, .02); }
   box(px + 1.6, 0, .55, 4.6, 9.2, .18, pale, 0, .02); for (let y = -4.4; y <= 4.4; y += .3) box(px - .6, y, .72, .09, .17, .22, pale, 0, .1);
   // rim of the well and the ground
+  for (const s of [-1, 1]) box(-3.9, s * (HW + .2 + 3.6), -.16, 7.6, 7.2, .2, sand, 0, 0); box(-4.4, 0, -.14, 5.6, 2.8, .2, sand, 0, 0);   // no gaps in the ground behind the stair
   const top = fl + LV * side; for (const s of [-1, 1]) { box(farX / 2 - 1.5, s * (top + .1), .13, farX + 5, .24, .3, pale, 0, .03); for (let x = -3.6; x < farX + .4; x += .42) box(x, s * (top + .1), .36, .17, .2, .2, stone, 0, .12); }
   for (const [mat, l] of bins) { const im = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), mat, l.length); l.forEach(([x, y, z, sx, sy, sz, rz, t], i) => { Q.setFromAxisAngle(V.set(0, 0, 1), rz); M.compose(new T.Vector3(x, y, z), Q, S.set(sx, sy, sz)); im.setMatrixAt(i, M); im.setColorAt(i, C.setRGB(t, t * .99, t * .97)); }); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; P.add(im); }
   const plane = (w, h, sx, sy, fn, mat) => { const g = new T.PlaneGeometry(w, h, sx, sy), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, fn(p.getX(i), p.getY(i))); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.receiveShadow = true; return m; };
@@ -75,7 +76,7 @@ export function makeWell({ shadows = 2048 } = {}) {
   const dust = new T.Points(dg, new T.PointsMaterial({ size: .022, map: new T.CanvasTexture(dc), color: 0xffe9c0, transparent: true, opacity: .5, depthWrite: false })); P.add(dust);
   const clodG = new T.SphereGeometry(1, 20, 14); { const p = clodG.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = 1 + .10 * Math.sin(x * 4.1 + 1) * Math.cos(y * 3.7) + .07 * Math.sin(z * 7 + x * 5); p.setXYZ(i, x * k, y * k, z * k); } clodG.computeVertexNormals(); }
   const clods = new T.InstancedMesh(clodG, lump, W.clods); clods.castShadow = clods.receiveShadow = true; clods.frustumCulled = false; P.add(clods);
-  return { scene, P, sun, clods, plants, dust, mud, stone,
+  return { scene, P, sun, clods, plants, dust, mud, stone, count: [...bins.values()].reduce((a, l) => a + l.length, 0),
     grow(k) { plants.forEach((g, i) => { const a = Math.min(1, Math.max(0, k - i)); g.scale.setScalar(Math.max(.001, a * (1.3 + .5 * Math.sin(i * 7.1)))); }); },
     air(t) { const p = dg.attributes.position; for (let i = 0; i < dn; i++) { p.array[3 * i + 2] += .0009 * Math.sin(i + t * .3) + .0004; p.array[3 * i] += .0007 * Math.cos(i * 2.1 + t * .2); if (p.array[3 * i + 2] > 1.6) p.array[3 * i + 2] = -D; } p.needsUpdate = true; } };
 }
