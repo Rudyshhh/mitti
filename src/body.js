@@ -1,5 +1,5 @@
 // MITTI's body, hung on the physics: every part reads its place from MuJoCo.
-import * as T from 'three'; import { R, LEGS } from './model.js'; import { shellMaps, shellGeo, brass, bambooMap, ajrakh, surface } from './stone.js';
+import * as T from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { R, LEGS } from './model.js'; import { shellMaps, shellGeo, brass, bambooMap, ajrakh, surface } from './stone.js';
 const mesh = (g, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
 export function makeRobot() {
   const B = {}, Br = brass(), Dk = new T.MeshStandardMaterial({ color: 0x1d1712, roughness: .6, metalness: .3 }), Iron = new T.MeshStandardMaterial({ color: 0x6e6f6e, roughness: .46, metalness: .85 });
@@ -7,6 +7,8 @@ export function makeRobot() {
   const cloth = new T.MeshStandardMaterial({ map: ajrakh(3), roughness: .95 });
   // trunk
   const r = B.robot = new T.Group(), shell = mesh(shellGeo(), new T.MeshPhysicalMaterial({ ...shellMaps(), bumpScale: 3.2, roughness: 1, metalness: 1, clearcoat: .55, clearcoatRoughness: .28 }), 0, 0, .012); shell.name = 'shell'; r.add(shell);
+  // the carved shell was made in Meshy (meshy/fit.py turns and fits it); the code-drawn one above stays on until it has loaded, and if it cannot load
+  B.ready = typeof location !== 'undefined' && new URLSearchParams(location.search).get('shell') === 'code' ? Promise.resolve() : new GLTFLoader().loadAsync('data/shell.glb').then(g => { const m = g.scene.getObjectByProperty('isMesh', true); const { map, normalMap, metalnessMap, roughnessMap } = m.material; for (const t of [map, normalMap, metalnessMap]) t.anisotropy = 8; shell.geometry = m.geometry; shell.material = new T.MeshPhysicalMaterial({ map, normalMap, metalnessMap, roughnessMap, color: 0xffe0aa, metalness: 1, roughness: 1, normalScale: new T.Vector2(1.25, 1.25), clearcoat: .5, clearcoatRoughness: .3 }); }).catch(() => {});
   const rim = []; for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), q = 1 / Math.pow(Math.abs(c) ** 2.5 + Math.abs(s) ** 2.5, 1 / 2.5); rim.push(new T.Vector3(c * q * .342, s * q * .174, .01)); }
   const curve = new T.CatmullRomCurve3(rim.slice(0, -1), true); r.add(mesh(new T.TubeGeometry(curve, 140, .0085, 8, true), Br));
   const rv = new T.InstancedMesh(new T.SphereGeometry(.0046, 8, 6), Br, 44); const M = new T.Matrix4(); for (let i = 0; i < 44; i++) { const p = curve.getPointAt(i / 44); M.setPosition(p.x * 1.02, p.y * 1.03, p.z + .001); rv.setMatrixAt(i, M); } r.add(rv);
