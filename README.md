@@ -38,6 +38,6 @@ MITTI has not been built. This is a simulation. While the robot is away, fresh m
 
 ## Made with
 
-Claude (code, 3D geometry, training), Meshy (the shell), MuJoCo, three.js. Fonts: IM Fell and Alegreya Sans, both under the Open Font License. MuJoCo is under the Apache 2.0 licence and three.js under MIT.
+Claude (code, 3D geometry, training), Meshy (the shell), MuJoCo, three.js. Shell model created with Meshy, CC BY 4.0. Fonts: IM Fell and Alegreya Sans, both under the Open Font License. MuJoCo is under the Apache 2.0 licence and three.js under MIT.
 
 Rudraksh Mehta
